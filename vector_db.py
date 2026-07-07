@@ -50,3 +50,16 @@ class VectorDB:
             embeddings=embeddings.tolist(),
             metadatas=[{"source": f"chunk_{i}"} for i in range(len(chunks))]
         )
+
+    def _reload(self):
+        # 1. Ouvrir le client persistant sur le même chemin
+        self.client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
+
+        # 2. Récupérer la collection existante
+        self.collection = self.client.get_collection(name=COLLECTION_NAME)
+
+        # 3. Lire le nom du modèle dans les métadonnées de la collection
+        embedding_model_name = self.collection.metadata["embedding_model"]
+
+        # 4. Charger CE modèle-là (pas forcément celui de config.py !)
+        self.model = SentenceTransformer(embedding_model_name)
