@@ -63,3 +63,18 @@ class VectorDB:
 
         # 4. Charger CE modèle-là (pas forcément celui de config.py !)
         self.model = SentenceTransformer(embedding_model_name)
+
+    def retrieve(self, question, n=3):
+        # Encoder la question avec le même modèle que celui utilisé pour indexer
+        question_embedding = self.model.encode(
+            [question],
+            normalize_embeddings=True
+        )
+
+        # Interroger la collection pour les n plus proches
+        results = self.collection.query(
+            query_embeddings=question_embedding.tolist(),
+            n_results=n
+        )
+
+        return results
